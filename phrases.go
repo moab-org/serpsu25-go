@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"time"
 )
 
 // PhraseHistoryItem is one point of a phrase's relevant-URL history, returned by
@@ -51,15 +52,46 @@ type UpdatePhraseRequest struct {
 	Group     *string `json:"group,omitempty"`
 }
 
+// RelevantHistoryOptions are the optional query parameters of Phrases.RelevantHistory.
+// A nil *RelevantHistoryOptions, or any nil field, omits that parameter and lets the
+// server apply its default: full date range, Page 1, PageSize 50, HideDuplicates false.
+// When HideDuplicates is true the server collapses consecutive identical RelevantURL
+// values into intervals, so history items carry DateFrom/DateTo instead of Date.
+type RelevantHistoryOptions struct {
+	DateFrom       *time.Time // lower bound on snapshot date (query "dateFrom")
+	DateTo         *time.Time // upper bound on snapshot date (query "dateTo")
+	Page           *int       // 1-based page, default 1 (query "page")
+	PageSize       *int       // page size, default 50 (query "pageSize")
+	HideDuplicates *bool      // collapse identical consecutive URLs into intervals (query "hideDuplicates")
+}
+
 // RelevantHistory returns the relevant-URL position history of a single phrase for
 // the given search parameter (search engine + region + TOP + device). The search
 // parameter must belong to the project's search context, otherwise the API returns
-// 404. With WithPublicMode this can be read anonymously for public projects. The
-// result is empty (TotalCount 0, nil Phrase/TargetURL) when the phrase is not found
-// or the period has no snapshots.
-func (s *PhrasesService) RelevantHistory(ctx context.Context, projectID string, phraseID int, searchParameterID string) (*PhraseHistoryReportResponse, error) {
+// 404. opts may be nil to use server defaults (see RelevantHistoryOptions). With
+// WithPublicMode this can be read anonymously for public projects. The result is empty
+// (TotalCount 0, nil Phrase/TargetURL) when the phrase is not found or the period has
+// no snapshots.
+func (s *PhrasesService) RelevantHistory(ctx context.Context, projectID string, phraseID int, searchParameterID string, opts *RelevantHistoryOptions) (*PhraseHistoryReportResponse, error) {
 	q := url.Values{}
 	q.Set("searchParameterId", searchParameterID)
+	if opts != nil {
+		if opts.DateFrom != nil {
+			q.Set("dateFrom", opts.DateFrom.Format(time.RFC3339))
+		}
+		if opts.DateTo != nil {
+			q.Set("dateTo", opts.DateTo.Format(time.RFC3339))
+		}
+		if opts.Page != nil {
+			q.Set("page", strconv.Itoa(*opts.Page))
+		}
+		if opts.PageSize != nil {
+			q.Set("pageSize", strconv.Itoa(*opts.PageSize))
+		}
+		if opts.HideDuplicates != nil {
+			q.Set("hideDuplicates", strconv.FormatBool(*opts.HideDuplicates))
+		}
+	}
 	path := fmt.Sprintf("/projects/%s/phrases/%s/relevant-history", projectID, strconv.Itoa(phraseID))
 	var out PhraseHistoryReportResponse
 	if err := s.client.do(ctx, http.MethodGet, path, q, nil, &out); err != nil {

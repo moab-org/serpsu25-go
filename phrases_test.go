@@ -5,7 +5,9 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"testing"
+	"time"
 )
 
 func TestPhrases_RelevantHistory(t *testing.T) {
@@ -30,7 +32,7 @@ func TestPhrases_RelevantHistory(t *testing.T) {
 	defer srv.Close()
 
 	c := NewClient("k", WithBaseURL(srv.URL))
-	out, err := c.Phrases.RelevantHistory(t.Context(), "p-1", 42, "sp-9")
+	out, err := c.Phrases.RelevantHistory(t.Context(), "p-1", 42, "sp-9", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -68,7 +70,7 @@ func TestPhrases_RelevantHistory_PeriodVariant(t *testing.T) {
 	defer srv.Close()
 
 	c := NewClient("k", WithBaseURL(srv.URL))
-	out, err := c.Phrases.RelevantHistory(t.Context(), "p-1", 7, "sp-9")
+	out, err := c.Phrases.RelevantHistory(t.Context(), "p-1", 7, "sp-9", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -84,6 +86,52 @@ func TestPhrases_RelevantHistory_PeriodVariant(t *testing.T) {
 	}
 	if h.DateFrom == nil || h.DateTo == nil {
 		t.Fatalf("period variant should carry dateFrom/dateTo, got %+v", h)
+	}
+}
+
+func TestPhrases_RelevantHistory_Options(t *testing.T) {
+	var q url.Values
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		q = r.URL.Query()
+		io.WriteString(w, `{"phraseId":7,"history":[],"totalCount":0}`)
+	}))
+	defer srv.Close()
+
+	c := NewClient("k", WithBaseURL(srv.URL))
+	from := time.Date(2026, 5, 1, 0, 0, 0, 0, time.UTC)
+	to := time.Date(2026, 5, 31, 0, 0, 0, 0, time.UTC)
+	page, size, hide := 2, 25, true
+	_, err := c.Phrases.RelevantHistory(t.Context(), "p-1", 7, "sp-9", &RelevantHistoryOptions{
+		DateFrom: &from, DateTo: &to, Page: &page, PageSize: &size, HideDuplicates: &hide,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if q.Get("searchParameterId") != "sp-9" {
+		t.Fatalf("searchParameterId=%q", q.Get("searchParameterId"))
+	}
+	if q.Get("dateFrom") != from.Format(time.RFC3339) || q.Get("dateTo") != to.Format(time.RFC3339) {
+		t.Fatalf("dateFrom=%q dateTo=%q", q.Get("dateFrom"), q.Get("dateTo"))
+	}
+	if q.Get("page") != "2" || q.Get("pageSize") != "25" || q.Get("hideDuplicates") != "true" {
+		t.Fatalf("page=%q pageSize=%q hideDuplicates=%q", q.Get("page"), q.Get("pageSize"), q.Get("hideDuplicates"))
+	}
+}
+
+func TestPhrases_RelevantHistory_NilOptions_OnlyRequiredParam(t *testing.T) {
+	var q url.Values
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		q = r.URL.Query()
+		io.WriteString(w, `{"phraseId":7,"history":[],"totalCount":0}`)
+	}))
+	defer srv.Close()
+
+	c := NewClient("k", WithBaseURL(srv.URL))
+	if _, err := c.Phrases.RelevantHistory(t.Context(), "p-1", 7, "sp-9", nil); err != nil {
+		t.Fatal(err)
+	}
+	if len(q) != 1 || q.Get("searchParameterId") != "sp-9" {
+		t.Fatalf("expected only searchParameterId, got %v", q)
 	}
 }
 
