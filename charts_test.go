@@ -79,7 +79,7 @@ func TestCharts_TopPercent(t *testing.T) {
 		t.Fatalf("value=%v", out.Top1_3[0].Value)
 	}
 	wantDate := time.Date(2026, 5, 1, 10, 5, 0, 0, time.UTC)
-	if !out.Top1_3[0].Date.Equal(wantDate) {
+	if !out.Top1_3[0].Date.Time().Equal(wantDate) {
 		t.Fatalf("date=%v", out.Top1_3[0].Date)
 	}
 	if out.Top1_10 == nil || len(out.Top1_10) != 0 {

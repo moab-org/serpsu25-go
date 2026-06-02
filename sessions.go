@@ -3,7 +3,6 @@ package serpsu25
 import (
 	"context"
 	"net/http"
-	"time"
 )
 
 // StartProjectsItemRequest pairs a project with the search-parameter ids to
@@ -84,8 +83,8 @@ type ResumeProjectResult struct {
 // EndpointStatus is the enabled-state of a single parser endpoint. StatusDate is
 // the time the status was last changed, or nil if it was never set.
 type EndpointStatus struct {
-	IsEnabled  bool       `json:"isEnabled"`
-	StatusDate *time.Time `json:"statusDate"`
+	IsEnabled  bool  `json:"isEnabled"`
+	StatusDate *Date `json:"statusDate"`
 }
 
 // ParserEndpointsOptions reports the current enabled-state of each parser endpoint,

@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
-	"time"
 )
 
 // UserResponse is returned by Users.Info and Users.ByEmail. Email is a pointer
@@ -27,11 +26,11 @@ type InviteRequest struct {
 // APIKey is the personal secret used in the X-ClientId header: treat it as a
 // secret and do not log or cache it in plaintext.
 type MeResponse struct {
-	ID        string    `json:"id"`
-	Email     string    `json:"email"`
-	IsAdmin   bool      `json:"isAdmin"`
-	APIKey    string    `json:"apiKey"`
-	CreatedAt time.Time `json:"createdAt"`
+	ID        string `json:"id"`
+	Email     string `json:"email"`
+	IsAdmin   bool   `json:"isAdmin"`
+	APIKey    string `json:"apiKey"`
+	CreatedAt Date   `json:"createdAt"`
 }
 
 // ChangePasswordRequest is the body of Users.ChangePassword. NewPassword must

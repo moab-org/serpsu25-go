@@ -6,16 +6,15 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
-	"time"
 )
 
 // SnapshotTimelineResponse is one completed snapshot (a sub_check = a single finished
 // position measurement) for a given search parameter, returned by Snapshots.Timeline.
 // Both timestamps are UTC; the timeline is sorted by Finished descending.
 type SnapshotTimelineResponse struct {
-	ID       int       `json:"id"`
-	Started  time.Time `json:"started"`
-	Finished time.Time `json:"finished"`
+	ID       int  `json:"id"`
+	Started  Date `json:"started"`
+	Finished Date `json:"finished"`
 }
 
 // SnapshotDetailsResponse holds the aggregate metrics of one snapshot plus each

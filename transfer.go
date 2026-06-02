@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
-	"time"
 )
 
 // TransferRequest is the body of Transfer.Initiate. Email is the address of an
@@ -31,11 +30,11 @@ type ConfirmTransferRequest struct {
 // "Pending". ExpiresAt is the UTC moment the request stops being valid and is
 // nil when the transfer is no longer pending.
 type TransferStatusDto struct {
-	TargetEmail string     `json:"targetEmail"`
-	Status      string     `json:"status"`
-	ExpiresAt   *time.Time `json:"expiresAt"`
-	ProjectName string     `json:"projectName"`
-	OwnerEmail  string     `json:"ownerEmail"`
+	TargetEmail string `json:"targetEmail"`
+	Status      string `json:"status"`
+	ExpiresAt   *Date  `json:"expiresAt"`
+	ProjectName string `json:"projectName"`
+	OwnerEmail  string `json:"ownerEmail"`
 }
 
 // Initiate starts transferring ownership of the project to the user registered

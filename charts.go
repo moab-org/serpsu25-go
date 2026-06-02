@@ -27,8 +27,8 @@ type CircleChartResponse struct {
 // moment its sub-check finished. The meaning of Value depends on the chart
 // (percent, absolute phrase count, visibility, or average position).
 type ChartSeriesPoint struct {
-	Date  time.Time `json:"date"`
-	Value float64   `json:"value"`
+	Date  Date    `json:"date"`
+	Value float64 `json:"value"`
 }
 
 // TopBucketsChartResponse is a time-series chart split into the six position

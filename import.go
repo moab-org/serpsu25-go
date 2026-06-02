@@ -114,7 +114,7 @@ type UploadedLine struct {
 	TargetURL *string       `json:"targetUrl"`
 	Group     *string       `json:"group"`
 	Status    PhraseStatus  `json:"status"`
-	CreatedAt time.Time     `json:"createdAt"`
+	CreatedAt Date          `json:"createdAt"`
 	PhraseID  *int          `json:"phraseId"`
 	History   []HistoryItem `json:"history"`
 }

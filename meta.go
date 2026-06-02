@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"time"
 )
 
 // ProjectReportMetaResponse is the report "header" of a single project, returned
@@ -20,9 +19,9 @@ type ProjectReportMetaResponse struct {
 	JobStatus                    JobStatus                  `json:"jobStatus"`
 	Progress                     int                        `json:"progress"`
 	QueuePosition                *int                       `json:"queuePosition"`
-	QueuedSince                  *time.Time                 `json:"queuedSince"`
+	QueuedSince                  *Date                      `json:"queuedSince"`
 	Source                       *LaunchSource              `json:"source"`
-	StartedAt                    *time.Time                 `json:"startedAt"`
+	StartedAt                    *Date                      `json:"startedAt"`
 	TotalRunSeconds              int64                      `json:"totalRunSeconds"`
 	SearchParameters             []ReportParameterView      `json:"searchParameters"`
 	ActiveSearchParameterID      *string                    `json:"activeSearchParameterId"`
@@ -72,9 +71,9 @@ type JobStatusResponse struct {
 	JobStatus       JobStatus     `json:"jobStatus"`
 	Progress        int           `json:"progress"`
 	QueuePosition   *int          `json:"queuePosition"`
-	QueuedSince     *time.Time    `json:"queuedSince"`
+	QueuedSince     *Date         `json:"queuedSince"`
 	Source          *LaunchSource `json:"source"`
-	StartedAt       *time.Time    `json:"startedAt"`
+	StartedAt       *Date         `json:"startedAt"`
 	TotalRunSeconds int64         `json:"totalRunSeconds"`
 }
 

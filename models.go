@@ -20,9 +20,11 @@ type FileURLResponse struct {
 
 const apiDateLayout = "02.01.2006 15:04:05"
 
-// Date is an API timestamp serialized in the backend's custom "dd.MM.yyyy HH:mm:ss"
-// format. It reads that format and, for legacy data, falls back to ISO-8601; it
-// always writes the custom format.
+// Date is an API timestamp. The backend serializes timestamps inconsistently —
+// ISO-8601 with a timezone, ISO-8601 without one (e.g. "2026-06-02T14:20:20.30"),
+// or its legacy "dd.MM.yyyy HH:mm:ss" format — so Date reads all of them. It writes
+// ISO-8601 (RFC3339), which the backend accepts on input, so a Date that is read
+// from a response and sent back in a request round-trips correctly.
 type Date struct {
 	t time.Time
 }
@@ -34,9 +36,9 @@ func NewDate(t time.Time) Date { return Date{t: t} }
 func (d Date) Time() time.Time { return d.t }
 
 func (d Date) MarshalJSON() ([]byte, error) {
-	b := make([]byte, 0, len(apiDateLayout)+2)
+	b := make([]byte, 0, len(time.RFC3339Nano)+2)
 	b = append(b, '"')
-	b = d.t.AppendFormat(b, apiDateLayout)
+	b = d.t.AppendFormat(b, time.RFC3339Nano)
 	b = append(b, '"')
 	return b, nil
 }

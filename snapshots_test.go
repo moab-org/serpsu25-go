@@ -32,11 +32,11 @@ func TestSnapshots_Timeline(t *testing.T) {
 		t.Fatalf("id=%d", out[0].ID)
 	}
 	wantStart := time.Date(2026, 5, 1, 10, 0, 0, 0, time.UTC)
-	if !out[0].Started.Equal(wantStart) {
+	if !out[0].Started.Time().Equal(wantStart) {
 		t.Fatalf("started=%v", out[0].Started)
 	}
 	wantFinish := time.Date(2026, 5, 1, 10, 5, 0, 0, time.UTC)
-	if !out[0].Finished.Equal(wantFinish) {
+	if !out[0].Finished.Time().Equal(wantFinish) {
 		t.Fatalf("finished=%v", out[0].Finished)
 	}
 }

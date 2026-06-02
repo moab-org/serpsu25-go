@@ -53,7 +53,7 @@ func TestTransfer_Status(t *testing.T) {
 	if out.TargetEmail != "new@owner.test" || out.Status != "Pending" || out.ProjectName != "My Project" || out.OwnerEmail != "old@owner.test" {
 		t.Fatalf("out=%+v", out)
 	}
-	if out.ExpiresAt == nil || out.ExpiresAt.UTC().Format("2006-01-02T15:04:05Z") != "2026-06-03T10:00:00Z" {
+	if out.ExpiresAt == nil || out.ExpiresAt.Time().UTC().Format("2006-01-02T15:04:05Z") != "2026-06-03T10:00:00Z" {
 		t.Fatalf("expiresAt=%v", out.ExpiresAt)
 	}
 }

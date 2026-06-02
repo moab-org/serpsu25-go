@@ -106,7 +106,7 @@ func TestUsers_Me(t *testing.T) {
 		t.Fatalf("out=%+v", out)
 	}
 	want := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
-	if !out.CreatedAt.Equal(want) {
+	if !out.CreatedAt.Time().Equal(want) {
 		t.Fatalf("createdAt=%v want %v", out.CreatedAt, want)
 	}
 }

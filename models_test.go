@@ -60,17 +60,30 @@ func TestHistoryItem_Decode(t *testing.T) {
 }
 
 func TestDate_RoundTrip(t *testing.T) {
+	// Reads every format the backend emits: legacy custom, ISO without timezone
+	// (incl. fractional seconds), and ISO with timezone.
+	for _, in := range []string{
+		`"15.03.2026 09:08:07"`,
+		`"2026-03-15T09:08:07"`,
+		`"2026-03-15T09:08:07.123456"`,
+		`"2026-03-15T09:08:07Z"`,
+	} {
+		var d Date
+		if err := json.Unmarshal([]byte(in), &d); err != nil {
+			t.Fatalf("unmarshal %s: %v", in, err)
+		}
+		if y, m, day := d.Time().UTC().Date(); y != 2026 || m != 3 || day != 15 {
+			t.Fatalf("unmarshal %s -> %v", in, d.Time())
+		}
+	}
+	// Writes ISO-8601 (RFC3339), which the backend accepts on input — so a Date read
+	// from a response and sent back in a request round-trips correctly.
 	var d Date
 	if err := json.Unmarshal([]byte(`"15.03.2026 09:08:07"`), &d); err != nil {
 		t.Fatal(err)
 	}
 	b, err := json.Marshal(d)
-	if err != nil || string(b) != `"15.03.2026 09:08:07"` {
+	if err != nil || string(b) != `"2026-03-15T09:08:07Z"` {
 		t.Fatalf("got %s err=%v", b, err)
-	}
-	// ISO-8601 read fallback (legacy data).
-	var d2 Date
-	if err := json.Unmarshal([]byte(`"2026-03-15T09:08:07Z"`), &d2); err != nil || d2.Time().Year() != 2026 {
-		t.Fatalf("iso fallback failed: %v err=%v", d2.Time(), err)
 	}
 }

@@ -6,7 +6,6 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
-	"time"
 )
 
 // ProjectListFilter selects and paginates the projects returned by
@@ -53,11 +52,11 @@ type ProjectAccessShortResponse struct {
 // ProjectInfoShortResponse holds per-project aggregates: phrase count, last
 // position-check date, and the rise/unchanged/drop dynamics.
 type ProjectInfoShortResponse struct {
-	PhrasesCount int        `json:"phrasesCount"`
-	LastUpdate   *time.Time `json:"lastUpdate"`
-	Increased    int        `json:"increased"`
-	Unchanged    int        `json:"unchanged"`
-	Decreased    int        `json:"decreased"`
+	PhrasesCount int   `json:"phrasesCount"`
+	LastUpdate   *Date `json:"lastUpdate"`
+	Increased    int   `json:"increased"`
+	Unchanged    int   `json:"unchanged"`
+	Decreased    int   `json:"decreased"`
 }
 
 // ReportParameterInfoResponse holds current and previous-period statistics for a
@@ -117,9 +116,9 @@ type ProjectShortResponse struct {
 	FrequencyCount  int                        `json:"frequencyCount"`
 	Progress        int                        `json:"progress"`
 	QueuePosition   *int                       `json:"queuePosition"`
-	QueuedSince     *time.Time                 `json:"queuedSince"`
+	QueuedSince     *Date                      `json:"queuedSince"`
 	Source          *LaunchSource              `json:"source"`
-	StartedAt       *time.Time                 `json:"startedAt"`
+	StartedAt       *Date                      `json:"startedAt"`
 	TotalRunSeconds int64                      `json:"totalRunSeconds"`
 	RunningParams   []ProjectParamProgress     `json:"runningParams"`
 	Scheduler       *ProjectSchedulerInfoShort `json:"scheduler"`
@@ -141,8 +140,8 @@ type DayTime struct {
 
 // SpecificDateTime is a one-off scheduled run for a SpecificDate schedule.
 type SpecificDateTime struct {
-	DateTime time.Time `json:"dateTime"`
-	IsActive bool      `json:"isActive"`
+	DateTime Date `json:"dateTime"`
+	IsActive bool `json:"isActive"`
 }
 
 // NthDayOfWeekSettings configures an NthDayOfWeekInMonth schedule (e.g. the 1st and
@@ -285,7 +284,7 @@ type ProjectDetailResponse struct {
 	JobStatus            JobStatus                 `json:"jobStatus"`
 	Progress             int                       `json:"progress"`
 	IsPublic             bool                      `json:"isPublic"`
-	DateCreated          time.Time                 `json:"dateCreated"`
+	DateCreated          Date                      `json:"dateCreated"`
 	Accuracy             Accuracy                  `json:"accuracy"`
 	Params               []SearchParamResponse     `json:"params"`
 	ActiveParameterID    *string                   `json:"activeParameterId"`
