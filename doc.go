@@ -4,5 +4,5 @@
 // Authenticate with a personal API key (sent as the X-ClientId header):
 //
 //	client := serpsu25.NewClient("YOUR-API-KEY")
-//	projects, err := client.Projects.List(ctx, &serpsu25.ProjectListFilter{PageNo: 1, PageSize: 20})
+//	projects, err := client.Projects.List(ctx, &serpsu25.ProjectListFilter{PageNumber: 1, PageSize: 20})
 package serpsu25
